@@ -1,0 +1,8 @@
+c Instancia de Hoos e Stutzle, transcrita do enunciado
+p cnf 5 6
+-1 2 0
+-2 1 0
+-1 -2 -3 0
+1 2 0
+-4 3 0
+-5 3 0
