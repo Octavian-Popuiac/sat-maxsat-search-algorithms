@@ -1,22 +1,13 @@
 use std::{
     error::Error,
     fs::File,
-    io::{self, BufRead, BufReader, BufWriter, Write},
+    io::{self, BufReader, BufWriter, Write},
     time::Instant,
 };
 
-struct Literal {
-    indice: usize,
-    positive: bool,
-}
-struct Formula {
-    num_variables: usize,
-    clauses: Vec<Vec<Literal>>,
-}
-
-fn invalido(mensagem: impl Into<String>) -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidData, mensagem.into())
-}
+use crate::error::invalido;
+use crate::helpers::dinamics::dinamics_read;
+use crate::structs::Formula;
 
 fn enumerate_formula(
     formula: &Formula,
@@ -66,94 +57,6 @@ fn satisfies(formula: &Formula, values: &[bool]) -> bool {
     })
 }
 
-fn dinamics_read(reader: impl BufRead) -> Result<Formula, Box<dyn Error>> {
-    let mut header = None;
-    let mut clauses = Vec::new();
-    let mut actual = Vec::new();
-
-    for (number, line) in reader.lines().enumerate() {
-        let line = line?;
-        let line = line.trim();
-
-        if line.is_empty() || line.starts_with('c') {
-            continue;
-        }
-
-        if line == "%" {
-            break;
-        }
-
-        let fields: Vec<&str> = line.split_whitespace().collect();
-
-        if fields[0] == "p" {
-            if header.is_some() || fields.len() != 4 || fields[1] != "cnf" {
-                return Err(invalido(format!(
-                    "Line {}: Invalid header, expected 'p cnf <num_variables> <num_clauses>'",
-                    number + 1
-                ))
-                .into());
-            }
-            header = Some((fields[2].parse::<usize>()?, fields[3].parse::<usize>()?));
-            continue;
-        }
-
-        let (n, m) = header.ok_or_else(|| {
-            invalido("Missing header, expected 'p cnf <num_variables> <num_clauses>'")
-        })?;
-
-        for field in fields {
-            let literal: i64 = field.parse().map_err(|_| {
-                invalido(format!(
-                    "Line {}: Invalid literal '{}', expected an integer",
-                    number + 1,
-                    field
-                ))
-            })?;
-
-            if literal == 0 {
-                clauses.push(std::mem::take(&mut actual));
-                if clauses.len() > m {
-                    return Err(invalido("Too many clauses, expected at most {m}").into());
-                }
-            } else {
-                let var = usize::try_from(literal.unsigned_abs())?;
-                if var > n {
-                    return Err(invalido(
-                        "Variable index {var} exceeds the number of variables {n}",
-                    )
-                    .into());
-                }
-
-                actual.push(Literal {
-                    indice: var - 1,
-                    positive: literal > 0,
-                });
-            }
-        }
-    }
-
-    let (n, m) = header.ok_or_else(|| {
-        invalido("Missing header, expected 'p cnf <num_variables> <num_clauses>'")
-    })?;
-
-    if !actual.is_empty() {
-        return Err(invalido("Last clause does not end with a 0").into());
-    }
-
-    if clauses.len() != m {
-        return Err(invalido(format!(
-            "Number of clauses ({}) does not match the header ({m})",
-            clauses.len()
-        ))
-        .into());
-    }
-
-    Ok(Formula {
-        num_variables: n,
-        clauses,
-    })
-}
-
 pub fn main_err() -> Result<(), Box<dyn Error>> {
     let mut args = std::env::args().skip(1);
 
@@ -179,6 +82,7 @@ pub fn main_err() -> Result<(), Box<dyn Error>> {
     }
 
     let formula = dinamics_read(BufReader::new(File::open(&path)?))?;
+
     let mut output = BufWriter::new(io::stdout().lock());
     writeln!(output, "c File: {path}")?;
     writeln!(

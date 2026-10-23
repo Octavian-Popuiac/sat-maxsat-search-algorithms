@@ -1,2 +1,11 @@
 /target
 solutions.txt
+
+reports/**
+!reports/**/
+!reports/**/*.pdf
+reports/Example_report/*
+reports/FCT.png
+
+results
+scripts
