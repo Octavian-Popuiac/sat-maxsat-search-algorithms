@@ -10,10 +10,10 @@ satisfied when at least one of its literals is true. In **SAT**, the goal is
 to find an assignment satisfying every clause. In **unweighted MAXSAT**, the
 goal is to satisfy as many clauses as possible.
 
-| Assignment | Study question | Approach |
-| --- | --- | --- |
-| [1 — Exact SAT search](reports/Assignment_1/assigment_1.pdf) | Can the formula be satisfied, and how many assignments satisfy it? | Enumerate the Boolean search space and count satisfying assignments. |
-| [2 — Local search for MAXSAT](reports/Assignment_2/Report.pdf) | How do larger neighbourhoods and restarts affect the solutions found? | Compare two local searches and their multistart variants, and count local optima on a small instance. |
+| Assignment                                                       | Study question                                                              | Approach                                                                                                   |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| [1 — Exact SAT search](reports/Assignment_1/assigment_1.pdf)     | Can the formula be satisfied, and how many assignments satisfy it?          | Enumerate the Boolean search space and count satisfying assignments.                                       |
+| [2 — Local search for MAXSAT](reports/Assignment_2/Report.pdf)   | How do larger neighbourhoods and restarts affect the solutions found?       | Compare two local searches and their multistart variants, and count local optima on a small instance.      |
 | [3 — Metaheuristics for MAXSAT](reports/Assignment_3/Report.pdf) | How do annealing and population-based search perform under a finite budget? | Tune and evaluate simulated annealing and a binary genetic algorithm, then compare them with Assignment 2. |
 
 ## Build and run
@@ -62,12 +62,12 @@ which assignments are local optima.
 2 <file.cnf> <algorithm> [runs=30] [seed=0] [budget=10000000]
 ```
 
-| Algorithm | Behaviour |
-| --- | --- |
-| `nahc` | Accepts the first strictly improving one-bit flip. |
-| `vna` | Tries exact Hamming distances 1, 2 and 3, returning to distance 1 after an improvement. |
-| `msnahc`, `msvna` | Repeat the corresponding search from new random assignments. |
-| `optima-exact`, `optima-up-to` | Count local optima for exact or cumulative neighbourhoods on 20-variable instances. |
+| Algorithm                      | Behaviour                                                                               |
+| ------------------------------ | --------------------------------------------------------------------------------------- |
+| `nahc`                         | Accepts the first strictly improving one-bit flip.                                      |
+| `vna`                          | Tries exact Hamming distances 1, 2 and 3, returning to distance 1 after an improvement. |
+| `msnahc`, `msvna`              | Repeat the corresponding search from new random assignments.                            |
+| `optima-exact`, `optima-up-to` | Count local optima for exact or cumulative neighbourhoods on 20-variable instances.     |
 
 ```sh
 cargo run --release --locked -- 2 instances/uf20-01.cnf nahc 1 42
@@ -76,11 +76,11 @@ cargo run --release --locked -- 2 instances/uf20-01.cnf optima-up-to
 
 The experiment covers nine instances, with three instances of each size.
 
-| Family | Variables | Clauses per instance |
-| --- | ---: | ---: |
-| `uf20-*` | 20 | 91 |
-| `uf100-*` | 100 | 430 |
-| `uf250-*` | 250 | 1065 |
+| Family    | Variables | Clauses per instance |
+| --------- | --------: | -------------------: |
+| `uf20-*`  |        20 |                   91 |
+| `uf100-*` |       100 |                  430 |
+| `uf250-*` |       250 |                 1065 |
 
 The reported local-optimum count on `uf20-01` fell from **2,077** for
 one-bit moves to **94** when moves of up to four bits were allowed.
@@ -185,19 +185,19 @@ compared with **80 of 270** for GA. SA was the only method to reach the
 optimum on the 250-variable instances. On the 20-variable instances,
 multistart NAHC solved every run with fewer median evaluations to the
 optimum than SA. The data show why comparing final quality and evaluation
-effort together matters. [Assignment 3 report](reports/Assignment_3/Report.pdf)
+effort together matters. [Assignment 3 report](reports/Assignment_3/assignment_3.pdf)
 
 ## Project layout
 
-| Path | Contents |
-| --- | --- |
-| [`src/main.rs`](src/main.rs) | Dispatches the command line to Assignments 1–3. |
+| Path                                   | Contents                                            |
+| -------------------------------------- | --------------------------------------------------- |
+| [`src/main.rs`](src/main.rs)           | Dispatches the command line to Assignments 1–3.     |
 | [`src/assignments/`](src/assignments/) | Search implementations and experiment entry points. |
-| [`src/helpers/`](src/helpers/) | DIMACS parser and shared MAXSAT operations. |
-| [`src/structs.rs`](src/structs.rs) | Formula, configuration and result types. |
-| [`instances/`](instances/) | DIMACS CNF input instances. |
-| [`scripts/`](scripts/) | Experiment runners and local analysis tools. |
-| [`reports/`](reports/) | Coursework reports and experimental conclusions. |
-| `results/` | Locally generated data and analysis. |
+| [`src/helpers/`](src/helpers/)         | DIMACS parser and shared MAXSAT operations.         |
+| [`src/structs.rs`](src/structs.rs)     | Formula, configuration and result types.            |
+| [`instances/`](instances/)             | DIMACS CNF input instances.                         |
+| [`scripts/`](scripts/)                 | Experiment runners and local analysis tools.        |
+| [`reports/`](reports/)                 | Coursework reports and experimental conclusions.    |
+| `results/`                             | Locally generated data and analysis.                |
 
 **Author:** Octavian Popuiac · University of Algarve
