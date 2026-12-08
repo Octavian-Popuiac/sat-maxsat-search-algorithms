@@ -12,6 +12,31 @@ pub struct Formula {
     pub clauses: Vec<Vec<Literal>>,
 }
 
+/// Parameters for the simulated annealing algorithm.
+pub struct SimulatedAnnealingParameters {
+    pub t_0: f32,
+    pub alpha: f32,
+    pub k: u64,
+}
+
+/// Parameters for the genetic algorithm.
+pub struct GeneticAlgorithmParameters {
+    pub population_size: usize,
+    pub tournament_size: usize,
+    pub mutation_rate: f64,
+}
+
+pub enum SearchConfig {
+    SimulatedAnnealing(SimulatedAnnealingParameters),
+    GeneticAlgorithm(GeneticAlgorithmParameters),
+}
+
+/// Represents a single individual in the population, with its variable assignments and quality.
+pub struct Individual {
+    pub values: Vec<bool>,
+    pub quality: usize,
+}
+
 /// Best solution across all starts, with counters relative to the whole execution.
 pub struct MultistartResult {
     pub best_assignment: Vec<bool>,

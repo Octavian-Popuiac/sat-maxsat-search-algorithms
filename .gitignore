@@ -8,4 +8,7 @@ reports/Example_report/*
 reports/FCT.png
 
 results
-scripts
+/scripts/*
+!/scripts/run_assignment3_final.sh
+!/scripts/run_assignment3_tests.sh
+output

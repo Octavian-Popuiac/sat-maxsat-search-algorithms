@@ -57,26 +57,23 @@ fn satisfies(formula: &Formula, values: &[bool]) -> bool {
     })
 }
 
-pub fn main_err() -> Result<(), Box<dyn Error>> {
-    let mut args = std::env::args().skip(1);
-
+pub fn main_err(mut args: impl Iterator<Item = String>) -> Result<(), Box<dyn Error>> {
     let path = args
         .next()
-        .ok_or("Use: cargo run --release -- <path-to-input-file> [--count-only]")?;
+        .ok_or("Use: cargo run --release -- 1 <path-to-input-file> [--count-only]")?;
 
-    let list =
-        match args.next().as_deref() {
-            None => true,
-            Some("--count-only") => false,
-            Some(_) => return Err(
-                "Unknown argument. Use: cargo run --release -- <path-to-input-file> [--count-only]"
-                    .into(),
-            ),
-        };
+    let list = match args.next().as_deref() {
+        None => true,
+        Some("--count-only") => false,
+        Some(_) => return Err(
+            "Unknown argument. Use: cargo run --release -- 1 <path-to-input-file> [--count-only]"
+                .into(),
+        ),
+    };
 
     if args.next().is_some() {
         return Err(
-            "Too many arguments. Use: cargo run --release -- <path-to-input-file> [--count-only]"
+            "Too many arguments. Use: cargo run --release -- 1 <path-to-input-file> [--count-only]"
                 .into(),
         );
     }

@@ -1,8 +1,8 @@
 use crate::{
     helpers::dinamics::dinamics_read,
+    helpers::functions::{evaluate, flip_bit, random_assignments, zero_assignments},
     structs::{
-        Combinations, ExperimentResult, Formula, Literal, LocalSearchResult, MultistartResult,
-        SearchResult,
+        Combinations, ExperimentResult, Formula, LocalSearchResult, MultistartResult, SearchResult,
     },
 };
 use cpu_time::ProcessTime;
@@ -13,50 +13,6 @@ use std::{
     io::{self, BufReader, BufWriter, Write},
     time::Duration,
 };
-
-/*
- * Creates a vector of false values for the given number of variables.
- */
-fn zero_assignments(num_variables: usize) -> Vec<bool> {
-    vec![false; num_variables]
-}
-
-/*
- * Generates a random assignment of truth values for the given number of variables.
- */
-fn random_assignments(num_variables: usize, rng: &mut impl Rng) -> Vec<bool> {
-    (0..num_variables).map(|_| rng.random_bool(0.5)).collect()
-}
-
-/*
- * Checks if a clause is satisfied by the given variable assignments.
- * Returns true if the clause is satisfied, false otherwise.
- */
-fn clause_satisfied(clause: &[Literal], values: &[bool]) -> bool {
-    clause
-        .iter()
-        .any(|literal| values[literal.indice] == literal.positive)
-}
-
-/*
- * Evaluates the formula with the given variable assignments.
- * Returns the number of satisfied clauses.
- */
-fn evaluate(formula: &Formula, values: &[bool]) -> usize {
-    formula
-        .clauses
-        .iter()
-        .filter(|clause| clause_satisfied(clause, values))
-        .count()
-}
-
-/*
- * Flips the value of the bit at the given index in the vector.
- * Modifies the vector in place.
- */
-fn flip_bit(values: &mut [bool], index: usize) {
-    values[index] = !values[index];
-}
 
 /*
  * Performs the next ascent hill-climbing algorithm on the given formula with the given initial variable assignments.
@@ -305,11 +261,10 @@ fn run_experiments(
 }
 
 /// CNF path, algorithm, number of runs, base seed, multistart budget.
-pub fn main_err() -> Result<(), Box<dyn Error>> {
-    let mut args = std::env::args().skip(1);
+pub fn main_err(mut args: impl Iterator<Item = String>) -> Result<(), Box<dyn Error>> {
     let path = args
         .next()
-        .ok_or("Usage: <file.cnf> <algorithm> [runs=30] [seed=0] [budget=10000000]")?;
+        .ok_or("Usage: 2 <file.cnf> <algorithm> [runs=30] [seed=0] [budget=10000000]")?;
     let algorithm = args.next().ok_or("Missing algorithm")?;
     let runs: u64 = args.next().unwrap_or_else(|| "30".into()).parse()?;
     let seed: u64 = args.next().unwrap_or_else(|| "0".into()).parse()?;
@@ -331,7 +286,7 @@ pub fn main_err() -> Result<(), Box<dyn Error>> {
             .iter()
             .enumerate()
         {
-            writeln!(output, "{algorithm},{},{count}", k + 1)?;
+            writeln!(output, "{algorithm},{},{count}", k + 1)?
         }
     } else {
         run_experiments(&formula, &algorithm, runs, seed, budget, &mut output)?;
