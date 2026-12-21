@@ -21,7 +21,7 @@ fn main() {
         .parse()
         .expect("Assignment number must be a valid integer.");
 
-    let result = match assignments_number {
+    let result: Result<(), Box<dyn std::error::Error>> = match assignments_number {
         1 => assignments::assignment_1::main_err(args),
         2 => assignments::assignment_2::main_err(args),
         3 => assignments::assignment_3::main_err(args),

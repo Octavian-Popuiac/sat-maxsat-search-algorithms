@@ -156,9 +156,9 @@ fn simulated_annealing(
 
     checkpoints.push((evaluations, best_quality));
 
-    let mut temperature = f32::from(params.t_0);
-    let alpha = f32::from(params.alpha);
-    let k = u64::from(params.k);
+    let mut temperature = params.t_0;
+    let alpha = params.alpha;
+    let k = params.k;
 
     while evaluations < budget && best_quality < formula.clauses.len() && !values.is_empty() {
         let index = rng.random_range(0..values.len());
@@ -190,7 +190,7 @@ fn simulated_annealing(
         }
 
         let attempts = evaluations - 1;
-        if attempts % k == 0 {
+        if attempts.is_multiple_of(k) {
             temperature *= alpha;
         }
     }
@@ -198,7 +198,7 @@ fn simulated_annealing(
     *values = best_assignment;
 
     LocalSearchResult {
-        best_quality: best_quality,
+        best_quality,
         total_evaluations: evaluations,
         evaluations_to_best,
         time_to_best,
@@ -237,7 +237,7 @@ fn execute_search(
                 "genetic_algorithm".to_owned(),
                 SearchResult::Single {
                     search: local,
-                    best_assignment: best_assignment,
+                    best_assignment,
                     total_time: start.elapsed(),
                 },
             )

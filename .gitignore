@@ -10,3 +10,4 @@ reports/FCT.png
 results
 /scripts/__pycache__
 output
+.DS_Store
